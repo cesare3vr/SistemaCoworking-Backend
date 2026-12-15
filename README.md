@@ -1,132 +1,194 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Sistema Coworking - Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+## Descripción del proyecto
+Sistema de gestión de reservas de salas Coworking desarrollado mediante una API REST con NestJS y TypeScript.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+El sistema permite consultar usuarios, visualizar salas y registrar reservas, validando la disponibilidad y evitando conflictos de horarios.
 
-## Description
+## Tecnologías utilizadas
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- Node.js
+- NestJS
+- TypeScript
+- Microsoft SQL Server
+- Redis (Memurai para Windows)
+- Firebase Authentication
+- JSON Web Token (JWT)
+- REST Client
+- Visual Studio Code
+- GitHub
 
-## Project setup
+## Funcionalidades
 
-```bash
-$ npm install
+- Consulta de usuarios registrados.
+- Consulta de salas Coworking.
+- Consulta y registro de reservas.
+- Validación de fechas.
+- Prevención de reservas con horarios cruzados.
+- Manejo de errores personalizados.
+- Autenticación mediante Firebase y JWT.
+- Almacenamiento en caché mediante Redis.
+- Registro de peticiones HTTP mediante Middleware.
+
+## Arquitectura del proyecto
+
+El sistema utiliza una arquitectura modular organizada en capas:
+
+- Controller: recibe las solicitudes HTTP.
+- Service: gestiona la lógica de negocio.
+- Repository: realiza las operaciones con la base de datos.
+- DTO: permite validar los datos de entrada.
+- Factory: centraliza la creación de errores.
+- Middleware: registra las solicitudes HTTP.
+- Guard: controla el acceso mediante autenticación.
+
+## Estructura del proyecto
+
+```text
+src/
+├── auth/
+├── database/
+├── factories/
+├── middleware/
+├── redis/
+├── reservas/
+├── salas/
+├── usuarios/
+├── app.module.ts
+└── main.ts
 ```
 
-## Compile and run the project
+## Base de datos
 
-```bash
-# development
-$ npm run start
+Se utiliza Microsoft SQL Server como motor de base de datos relacional.
 
-# watch mode
-$ npm run start:dev
+La base de datos SistenCoworking contiene las siguientes tablas:
 
-# production mode
-$ npm run start:prod
+- Usuarios
+- Salas
+- Reservas
+
+También incluye:
+
+- Claves primarias y foráneas.
+- Restricciones de integridad.
+- Índices no agrupados.
+- Procedimientos almacenados.
+- Transacciones.
+- Control de concurrencia.
+- Permisos de acceso.
+
+El procedimiento almacenado RegistrarReserva permite registrar reservas y evitar conflictos de horarios.
+
+Los scripts SQL se organizan en un repositorio independiente de base de datos.
+
+## Patrones de diseño
+
+### Repository Pattern
+
+Permite separar el acceso a la base de datos de la lógica de negocio.
+
+### Factory Pattern
+
+Permite centralizar la creación y gestión de errores personalizados relacionados con las reservas.
+
+### Inyección de dependencias
+
+Permite administrar las dependencias entre los componentes del sistema mediante NestJS.
+
+## Redis
+
+Se utiliza Redis como sistema de almacenamiento en caché para optimizar la consulta de salas y reducir las consultas repetitivas a SQL Server.
+
+## Autenticación y seguridad
+
+El sistema utiliza Firebase Authentication para autenticar usuarios y validar tokens JWT.
+
+Las solicitudes a los endpoints protegidos deben incluir un token válido mediante la cabecera Authorization.
+
+```http
+Authorization: Bearer TOKEN_JWT
 ```
 
-## Run tests
+Las credenciales se administran mediante variables de entorno y no deben publicarse en GitHub.
+
+## Endpoints de la API REST
+
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| GET | /usuarios | Consultar usuarios |
+| GET | /salas | Consultar salas |
+| GET | /reservas | Consultar reservas |
+| POST | /reservas | Registrar una reserva |
+
+## Códigos de respuesta HTTP
+
+| Código | Descripción |
+|--------|-------------|
+| 200 | Consulta exitosa |
+| 201 | Reserva registrada correctamente |
+| 400 | Solicitud o fechas incorrectas |
+| 401 | Token requerido, inválido o expirado |
+| 409 | Conflicto de horarios |
+
+## Requisitos de instalación
+
+- Node.js y npm.
+- Microsoft SQL Server.
+- Redis o Memurai.
+- Proyecto de Firebase Authentication.
+- Conexión a Internet para la autenticación.
+
+## Instalación
+
+Descargar el código fuente del repositorio e instalar las dependencias:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install
 ```
 
-## Deployment
+Preparar la base de datos utilizando los scripts SQL del repositorio de base de datos, siguiendo su orden numérico.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Crear el login de SQL Server y configurar sus permisos.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## Variables de entorno
+
+El archivo .env.prueba contiene una plantilla de configuración.
+
+Crear una copia con el nombre .env y completar los valores correspondientes a SQL Server, Redis y Firebase.
+
+No publicar el archivo .env ni las credenciales reales.
+
+## Ejecutar el proyecto
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run start:dev
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+El servidor estará disponible en:
 
-## Observability
+text
+http://127.0.0.1:3000
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+## Pruebas de funcionamiento
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+El archivo request.http contiene solicitudes para probar la API REST mediante la extensión REST Client de Visual Studio Code.
 
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+Primero se debe iniciar sesión en Firebase para obtener un token JWT y después ejecutar las solicitudes protegidas.
 
-```bash
-$ npx @nestjs/observe link
-```
+Casos de prueba realizados durante el desarrollo:
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+- Consulta de usuarios.
+- Consulta de salas.
+- Consulta de reservas.
+- Registro correcto de reservas.
+- Validación de horarios ocupados.
+- Validación de fechas incorrectas.
+- Rechazo de solicitudes sin token.
+- Rechazo de tokens inválidos.
 
-Or do it by hand:
 
-```bash
-$ npm install @nestjs/observe
-```
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Ingeniería de Software
+Proyecto académico - 2026

@@ -1,0 +1,19 @@
+# Dependencias
+node_modules/
+
+# Compilacion
+dist/
+*.tsbuildinfo
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Pruebas y registros
+coverage/
+*.log
+
+# Credenciales de Firebase
+serviceAccountKey.json
+firebase-adminsdk*.json

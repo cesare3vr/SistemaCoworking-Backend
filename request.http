@@ -48,6 +48,7 @@ Content-Type: application/json
 
 ### Validar horario ocupado
 POST {{baseUrl}}/reservas
+Authorization: Bearer {{login.response.body.$.idToken}}
 Content-Type: application/json
 
 {
